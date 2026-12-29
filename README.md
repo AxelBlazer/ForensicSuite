@@ -1,16 +1,15 @@
-[README.md](https://github.com/user-attachments/files/36954783/README.md)
 # Forensic Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3](https://img.shields.io/badge/python-3.10%2B-brightgreen)](https://www.python.org/)
-[![GitHub repo](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/AxelBlazer/forensicsuite)
+[![GitHub repo](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/your-username/git-forensicsuite)
 
 Web edition for forensic evidence management (hosted under NSSM, http://report.audit.phoenixitpark.com:9292).
 A generic framework for digital forensic tools - evidence type handling, hash verification,
 report generation, and 2FA security can be adapted for FTK, Cellebrite, Oxygen Forensic,
 Cellebrite UFED, or any other digital forensic toolkit.
 
-**Repository:** [https://github.com/AxelBlazer/forensicsuite](https://github.com/AxelBlazer/forensicsuite)
+**Repository:** [https://github.com/your-username/git-forensicsuite](https://github.com/your-username/git-forensicsuite)
 
 ---
 
@@ -37,13 +36,12 @@ Cellebrite UFED, or any other digital forensic toolkit.
 - Flask (installed automatically on first run)
 - PowerShell (for Windows service setup via NSSM)
 - NSSM (Windows Service Manager, optional, for background operation)
-- Microsoft IIS (optional, for reverse proxy)
 
 ### Installation
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/AxelBlazer/forensicsuite.git
+git clone https://github.com/your-username/git-forensicsuite.git
 cd git-forensicsuite
 
 # 2. Install dependencies
@@ -69,7 +67,7 @@ Open your browser to `http://localhost:9292` or `http://<server-ip>:9292`.
 - A master account is set up using `create_master_bcrypt.py`
 - **Change the master credentials immediately** after logging in
 - Default settings use built-in configuration for evidence handling
-- Configure HTTPS via `install_https.ps1` for LAN deployment
+- HTTPS can be configured using your preferred method or existing certificates
 
 ---
 
@@ -97,7 +95,7 @@ capabilities that can be mapped to output from any forensic tool.
 - **Evidence tracking**: Seizure, processing, and backup status tracking
 - **Report generation**: Export case summaries and evidence summaries
   - Template-based, adaptable to any forensic tool's report format
-- **Windows deployment**: NSSM service, IIS reverse proxy, HTTPS certificate management
+- **Windows deployment**: NSSM service, HTTPS certificate management
 - **2FA management**: Master account with forced password change at next sign-in
 
 ### Tool Adaptation
@@ -389,4 +387,4 @@ MIT
 
 ---
 
-*Generated for GitHub repository: [AxelBlazer/forensicsuite](https://github.com/AxelBlazer/forensicsuite)*
+*Generated for GitHub repository: [your-username/git-forensicsuite](https://github.com/your-username/git-forensicsuite)*
