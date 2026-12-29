@@ -1,15 +1,16 @@
+[README.md](https://github.com/user-attachments/files/36955505/README.md)
 # Forensic Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3](https://img.shields.io/badge/python-3.10%2B-brightgreen)](https://www.python.org/)
-[![GitHub repo](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/your-username/git-forensicsuite)
+[![GitHub repo](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/AxelBlazer/forensicsuite)
 
 Web edition for forensic evidence management (hosted under NSSM, http://report.audit.phoenixitpark.com:9292).
 A generic framework for digital forensic tools - evidence type handling, hash verification,
 report generation, and 2FA security can be adapted for FTK, Cellebrite, Oxygen Forensic,
 Cellebrite UFED, or any other digital forensic toolkit.
 
-**Repository:** [https://github.com/your-username/git-forensicsuite](https://github.com/your-username/git-forensicsuite)
+**Repository:** [https://github.com/AxelBlazer/forensicsuite](https://github.com/AxelBlazer/forensicsuite)
 
 ---
 
@@ -41,7 +42,7 @@ Cellebrite UFED, or any other digital forensic toolkit.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/git-forensicsuite.git
+git clone https://github.com/AxelBlazer/forensicsuite.git
 cd git-forensicsuite
 
 # 2. Install dependencies
@@ -67,7 +68,7 @@ Open your browser to `http://localhost:9292` or `http://<server-ip>:9292`.
 - A master account is set up using `create_master_bcrypt.py`
 - **Change the master credentials immediately** after logging in
 - Default settings use built-in configuration for evidence handling
-- HTTPS can be configured using your preferred method or existing certificates
+- HTTPS is pre-configured with built-in certificate (renew with `install_nssm.ps1 -Action Cert` if needed)
 
 ---
 
@@ -115,7 +116,7 @@ The framework includes configurable sections that can be mapped to any digital f
 - Master account created on first run via `create_master_bcrypt.py`
 - Credentials printed to console on first run
 - **Change password immediately** using master account menu
-- Configure HTTPS using `install_https.ps1` for LAN deployment
+- HTTPS is pre-configured with built-in certificate
 
 ---
 
@@ -170,54 +171,43 @@ A template is provided - copy and customize:
 # Or create .flask_secret.key with: python -c "import secrets; print(secrets.token_hex(16))"
 ```
 
-### Certificate Configuration
+### Certificate Management
 
-#### Default Certificate
+The project includes a built-in self-signed certificate suitable for LAN deployment.
+Certificate management is handled through the NSSM service integration.
 
-The project includes default certificate configuration that can be replaced.
-The `install_https.ps1` script generates a self-signed certificate suitable for LAN deployment.
-
-#### Generate Your Own Certificate
+#### Certificate Renewal
 
 ```powershell
-# Generate a new self-signed certificate
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Cert
-# Or: python app.py --generate-cert
+# Renew the built-in certificate via NSSM
+powershell -ExecutionPolicy Bypass -File .\install_nssm.ps1 -Action Cert
 ```
-
-#### Distribute Certificate to Clients
-
-- Copy the `.cer` file to each client PC
-- Import via: `certmgr.msc` → Action → All Tasks → Import
-- Or via Group Policy: `Computer Configuration → Windows Settings → Security Settings → Public Key Policies`
 
 #### HTTPS Setup
 
-```powershell
-# Install the default certificate for HTTPS
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Install
+HTTPS is pre-configured and enabled by default when running via NSSM service.
+For manual run, ensure TLS is enabled in your environment.
 
-# Or configure custom certificate:
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Cert -Force
-# Then: python app.py --tls-enabled 1
+The built-in certificate has the following properties:
+- RSA 2048/3072 key length
+- SHA-256 signature
+- Validity: 825 days (configurable)
+- SANs include: localhost, computer name, IPv4 addresses
+- Designed for LAN intranet use
 ```
 
-### IIS Reverse Proxy (Optional)
+### Reverse Proxy Configuration
 
-For production LAN deployment:
+For production LAN deployment with TLS termination:
 
-```powershell
-# 1. Install IIS with URL Rewrite module
-# 2. Configure reverse proxy:
-powershell -ExecutionPolicy Bypass -File .\install_iis.ps1
+- Run Flask app on internal port 9292
+- Use a reverse proxy (IIS/Apache/Nginx) for TLS termination
+- **Do not forward ports from router to internet** — LAN only
+- Import the built-in `.cer` certificate to client Trusted Root CAs
+- Configure `TRUST_PROXY=1` in your reverse proxy setup
 
-# 3. Set environment variables:
-$env:TRUST_PROXY = "1"
-$env:HOST = "127.0.0.1"
-$env:PORT = "9292"
-
-# 4. Restart the Flask app
-python app.py
+The application supports reverse proxy setups, but the reverse proxy
+configuration is managed outside this repository.
 ```
 
 ### NSSM Windows Service (Recommended)
@@ -287,15 +277,28 @@ The NSSM service will:
 
 ### HTTPS Certificate Management
 
-```powershell
-# Generate/Install Certificate
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Cert
+The application includes a built-in self-signed certificate suitable for LAN deployment.
 
-# Install for production use
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Install
+#### Certificate Information
 
-# Renew/Force replacement
-powershell -ExecutionPolicy Bypass -File .\install_https.ps1 -Action Cert -Force
+- **Built-in certificate**: Pre-configured for immediate use
+- **Renewal**: `powershell -ExecutionPolicy Bypass -File .\install_nssm.ps1 -Action Cert`
+- **Validity**: 825 days (configurable)
+- **SANs**: localhost, computer name, IPv4 addresses
+
+#### Manual Certificate Replacement
+
+If you need to replace the certificate:
+
+1. Generate a new certificate using your preferred method (e.g., `openssl`, `certbot`, etc.)
+2. Place the `.cer` file in the project directory
+3. Update your web server configuration to use the new certificate
+4. Restart the application
+
+For NSSM service users, certificate renewal is handled via:
+```
+powershell -ExecutionPolicy Bypass -File .\install_nssm.ps1 -Action Cert
+```
 ```
 
 ### Evidence Type Configuration
@@ -387,4 +390,4 @@ MIT
 
 ---
 
-*Generated for GitHub repository: [your-username/git-forensicsuite](https://github.com/your-username/git-forensicsuite)*
+*Generated for GitHub repository: [AxelBlazer/forensicsuite](https://github.com/AxelBlazer/forensicsuite)*
